@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>チケット戦略の実験記録</title>
+<meta name="claude:search" content="10万円を1枚のチケットに見立てた自動売買の記録ページ。手決済もまじる本物のお金の口座1つと、4つのデモ口座について、積んだ枚数と飛んだ枚数、残高の推移、月ごとの損益を見せる。金色の地に硬い紙の切符が並ぶ見た目。成績公開ページ、トレード記録、ダッシュボード。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--gold:light-dark(#f4c22b,#3a2c05);--bg:light-dark(#fff,#17130a);--ink:light-dark(#1b1608,#f8edcf);--sub:light-dark(#5d5232,#c9b987);--line:light-dark(#d9cfae,#4b4023);--red:light-dark(#c9241c,#ff7466);--bar:light-dark(#1b1608,#f4c22b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+.gold{background:var(--gold)}
+h1,h2,p{margin:0}h2{font-size:clamp(23px,3.4vw,32px);font-weight:900;line-height:1.3;text-wrap:balance}
+.note{color:var(--sub);font-size:14px;margin-top:6px}.gold .note{color:var(--ink)}
+.neg{color:var(--red)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.mihon{background:#c9241c;color:#fff;font-weight:700;text-align:center;padding:8px 16px;font-size:15px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:15px;font-weight:700}
+h1{font-size:clamp(32px,5.6vw,52px);font-weight:900;line-height:1.2;margin:22px 0 8px}
+h1 span{display:inline-block}
+.hero{display:flex;flex-wrap:wrap;gap:26px 32px;margin-top:30px;align-items:center}
+.tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 20px;flex:3 1 330px}
+.say{flex:2 1 260px;font-size:clamp(18px,2.2vw,22px);font-weight:700;line-height:1.65}
+.t{position:relative;height:210px;max-width:230px;color:#1b1608;filter:drop-shadow(0 5px 0 rgba(60,40,0,.35))}
+.t i{position:absolute;inset:0;white-space:normal;background:#fffaf0 repeating-linear-gradient(135deg,transparent 0 7px,#f6dfa0 7px 9px);border-radius:5px;font-style:normal;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.t b{background:#fffaf0;align-self:flex-start;padding:0 6px;font-weight:900}
+.t .y{font-size:25px;line-height:1.2;white-space:nowrap;padding:0 3px}.t .m{font-size:15px;line-height:1.4}
+.t .s{align-self:flex-end;border:3px solid #1b1608;padding:2px 9px;transform:rotate(-7deg);font-size:17px}
+.t.x i:first-child{clip-path:polygon(0 0,100% 0,100% 38%,82% 46%,64% 39%,45% 50%,24% 43%,0 52%);transform:rotate(-4deg) translateY(-5px)}
+.t.x i:last-child{clip-path:polygon(0 52%,24% 43%,45% 50%,64% 39%,82% 46%,100% 38%,100% 100%,0 100%);transform:rotate(3deg) translateY(9px)}
+.t.x .s{border-color:#c9241c;color:#c9241c}.t.go .s{border-style:dashed}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 24px;margin:36px 0 0}
+dt{font-size:14px;font-weight:700}dd{margin:0;font-size:32px;font-weight:900;line-height:1.25}dd small{font-size:16px}
+</style>
+<div class="mihon" id="mihon" hidden>これは見本です。数字はすべて仮のもので、実際の成績ではありません</div>
+<header class="band gold"><div class="in">
+<div class="top"><span>チケット戦略の実験記録</span><span id="up"></span></div>
+<h1 id="h">読み込み中です</h1>
+<div class="hero"><div class="tk" id="tk"></div><p class="say" id="say"></p></div>
+<p class="note" id="more" style="margin-top:20px"></p>
+<dl id="kpi"></dl>
+</div></header>
+
+<main id="main" hidden>
+<style>
+.a{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:16px 0;border-top:2px solid var(--ink)}
+.a strong{font-size:19px;font-weight:900}.a em{font-style:normal;font-size:23px;font-weight:900}.a em small{font-size:14px}
+.a p{grid-column:2/-1;font-size:15px}.a p b{font-weight:900}
+.k{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;align-items:center}.k s{width:24px;height:38px;background:#fffaf0;border:2px solid #1b1608;border-radius:3px;text-decoration:none}
+.k s.x{background:#c9241c;clip-path:polygon(0 0,100% 0,100% 36%,0 54%,0 66%,100% 48%,100% 100%,0 100%)}
+#ac{margin-top:22px;border-bottom:2px solid var(--ink)}
+@media(max-width:600px){.a p{grid-column:1/-1}}
+</style>
+<section class="band"><div class="in">
+<h2 id="h2"></h2>
+<p class="note">デモ口座なので、実際のお金での成績ではありません。白は積んだ1枚、赤は飛んだ1枚。差引 = 積んだ枚数 − 飛んだ枚数。この戦略の負けは含み損に隠れるので、含み損益込みの残高も並べています。</p>
+<div id="ac"></div>
+<dl id="kpi2"></dl>
+</div></section>
+
+<style>
+.tab{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tab button{font:700 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:none;color:inherit;border-radius:4px;cursor:pointer}
+.tab button[aria-pressed=true]{background:var(--ink);color:var(--gold)}
+.tab button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#c{display:block;width:100%;height:320px;margin-top:22px}#c text{font:700 13px "Zen Kaku Gothic New",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--gold);stroke-width:5px}#c .g{font-weight:500}
+.r{display:grid;grid-template-columns:5.2em minmax(0,1fr) 5.4em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ink);font-weight:700}
+.r>span:last-child{text-align:right}.b{position:relative;height:22px}.b u{position:absolute;top:0;bottom:0;background:var(--bar)}.b u.n{background:#c9241c}
+#mo{margin-top:28px}
+</style>
+<section class="band gold" id="ch"><div class="in">
+<h2>20万円に届いたら1枚抜き、飛んだら1枚入れ直す</h2>
+<div class="tab" id="tab" role="group" aria-label="見る号機"></div>
+<p class="note">月末の残高(万円)。抜いた後、入れ直した後の金額です。右端の白い丸は、今の含み損益込みの残高です。</p>
+<svg id="c" role="img" aria-label="月末残高の推移"></svg>
+<p class="note">月ごとの損益(万円)。新しい月から12か月分。</p>
+<div id="mo"></div>
+</div></section>
+</main>
+
+<style>
+ol{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 36px}
+ol b{display:block;font-size:20px;font-weight:900;line-height:1.4;margin-bottom:6px}
+.w{border:3px solid #c9241c;padding:clamp(18px,3vw,30px);margin-top:44px}.w p{max-width:44em}.w p+p{margin-top:10px}.w b{font-size:20px;font-weight:900}
+footer{font-size:14px;font-weight:700}
+</style>
+<section class="band"><div class="in">
+<h2>飛ぶことを前提にした、10万円チケットの考え方</h2>
+<ol>
+<li><b>10万円を1枚と数える</b>1枚ずつ口座に入れて、自動売買で動かします。なくなってもよいお金だけを使います。</li>
+<li><b>20万円になったら1枚抜く</b>増えた10万円は口座から出して、手元に積みます。</li>
+<li><b>飛んだら、積んだ1枚で再開</b>何年かに一度の全損は受け入れます。勝負は、それまでに何枚積めるかです。</li>
+</ol>
+<div class="w"><p><b>この戦略は、資金が全部なくなることがあります</b></p>
+<p>デモの記録は2027年1月1日に、4台とも0枚から数え始めました。その前の2026年11月には、デモ口座が4つとも飛んでいます。</p>
+<p>リアルは2026年10月30日の最初の取引から数えています。口座に付いたボーナスは数えていないので、チケットが飛んだと数えても、口座は残っていることがあります。積んだ枚数は計算上の数え方で、実際に出金した時期とは違うことがあります。</p>
+<p>デモの損益を100分の1にして、10万円のチケットに換算しています。デモ口座は換算した大きさの半分の資金で動かしているため、実際の10万円より早く飛ぶことがあります。その場合も1枚飛んだと数えます。</p>
+<p>このページは個人の実験の記録です。投資をすすめるものではなく、売買の合図の配信や、運用の受託もしていません。過去の成績は、将来の結果を約束しません。</p></div>
+</div></section>
+<footer class="band gold" style="padding-block:22px"><div class="in">チケット戦略の実験記録。1日1回、自動で更新します。</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),N=v=>Number(v)||0,man=(v,s)=>{const x=N(v)/1e4;return(s?(x>0?'+':x<0?'−':'±'):x<0?'−':'')+Math.abs(x).toFixed(1)},
+ mai=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v),ymt=y=>{const[a,b]=String(y).split('-').map(Number);return`${a}年${b}月`},ds=s=>{const m=/(\d+)\.(\d+)\.(\d+)(?: (\d+):(\d+))?/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],N(m[4]),N(m[5])):null},
+ jd=d=>d?`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`:'';
+let M=[],cur=0;
+const face=(a,y,s)=>`<b class="m">${a}</b><b class="y">${y}</b><b class="s">${s}</b>`;
+const show=D=>{
+ M=(D.machines||[]).map(m=>({real:m.real===true,no:N(m.no),stack:N(m.stack),blown:N(m.blown),pl:N(m.pl),bal:N(m.bal),eq:N(m.equity),up:ds(m.updated),start:ds(m.start),
+  mo:(m.months||[]).map(x=>({y:ymt(x.ym),k:String(x.ym),pl:N(x.pl),bal:N(x.bal),s:N(x.stack),b:N(x.blown)}))})).sort((a,b)=>a.no-b.no);
+ if(!M.length)throw 0;
+ const R=M.filter(m=>m.real),V=M.filter(m=>!m.real),A=R.length?R:V,nm=m=>m.real?'リアル':m.no+'号機',sm=(G,k)=>G.reduce((a,m)=>a+m[k],0);
+ $('mihon').hidden=!D.sample;
+ const g=ds(D.generated),wait=V.every(m=>!m.mo.length);
+ const head=G=>{const s=sm(G,'stack'),b=sm(G,'blown');return s+b?[`${s}枚積んで、`,`${b}枚飛ばした`]:['1枚目に','挑戦中']},kp=G=>[['差引',mai(sm(G,'stack')-sm(G,'blown')),'枚'],['損益の合計',man(sm(G,'pl'),1),'万円'],['含み損益を入れた合計',man(G.reduce((a,m)=>a+m.pl+m.eq-m.bal,0),1),'万円']].map(k=>`<div><dt>${k[0]}</dt><dd>${k[1]}<small> ${k[2]}</small></dd></div>`).join('');
+ $('up').textContent=g?`最終更新 ${jd(g)}`:'';
+ $('h').innerHTML=[R.length?'本物のお金で、':`デモ${V.length}台で、`,...head(A)].map(t=>`<span>${t}</span>`).join('');
+ $('say').textContent=R.length?'辛抱たまらず手で決済したり、EAを止めたり。裁量がまじる、人間味あふれる記録です。':'デモ口座の記録です。実際のお金での成績ではありません。';
+ $('h2').textContent=wait&&V.length?`デモ${V.length}台は、${jd(V[0].start)}に同時スタート`:`デモ${V.length}台は、EAまかせで${head(V).join('')}`;
+ const ev=A.flatMap(m=>m.mo.flatMap(x=>[...Array(x.s).fill('s'),...Array(x.b).fill('x')].map(e=>({e,x,n:nm(m),no:m.no})))).sort((a,b)=>a.x.k<b.x.k?-1:a.x.k>b.x.k?1:a.no-b.no),vis=ev.slice(-9),go=A.map(m=>`<div class="t go"><i>${face(nm(m),man(m.bal)+'万円',m.mo.length?'挑戦中':'待機中')}</i></div>`).join('');
+ $('tk').innerHTML=vis.map(({e,x,n})=>{const f=face(`${n}<br>${x.y}`,'10万円券',e=='x'?'飛んだ':'積んだ');return e=='x'?`<div class="t x"><i>${f}</i><i aria-hidden="true">${f}</i></div>`:`<div class="t"><i>${f}</i></div>`}).join('')+go;
+ $('more').textContent=ev.length>9?`新しい9枚を表示しています(全部で${ev.length}枚)`:'';
+ $('kpi').innerHTML=kp(A);
+ $('kpi2').innerHTML=wait?'':kp(V);
+ $('ac').innerHTML=V.map(m=>{const late=!D.sample&&m.up&&Date.now()-m.up>4*864e5;return`<div class="a"><strong>${m.no}号機</strong><div class="k" role="img" aria-label="積んだ${m.stack}枚、飛んだ${m.blown}枚">${'<s></s>'.repeat(m.stack)}${'<s class="x"></s>'.repeat(m.blown)}</div><em class="${m.stack<m.blown?'neg':''}"><small>差引 </small>${mai(m.stack-m.blown)}枚</em><p>今の残高 <b>${man(m.bal)}万円</b>、含み損益込み <b class="${m.eq<m.bal*.7?'neg':''}">${man(m.eq)}万円</b>${late?`<br><span class="neg">${jd(m.up)}から更新が止まっています</span>`:''}</p></div>`}).join('');
+ M=[...R,...V].filter(m=>m.mo.length);
+ $('tab').innerHTML=M.map((m,i)=>`<button type="button" id="b${m.no}" data-i="${i}">${nm(m)}</button>`).join('');
+ $('main').hidden=!V.length&&!M.length;$('ch').hidden=!M.length;if(M.length)pick(0)};
+const pick=i=>{cur=i;[...$('tab').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));
+ const L=M[i].mo.slice(-12).reverse(),mx=Math.max(1,...L.map(x=>Math.abs(x.pl)));
+ $('mo').innerHTML=L.map(x=>{const w=Math.abs(x.pl)/mx*50;return`<div class="r"><span>${x.y.slice(2)}</span><div class="b"><u class="${x.pl<0?'n':''}" style="width:${w}%;left:${x.pl<0?50-w:50}%"></u></div><span class="${x.pl<0?'neg':''}">${man(x.pl,1)}</span></div>`}).join('');draw()};
+$('tab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+const c=$('c'),draw=()=>{const m=M[cur],W=c.clientWidth;if(!m||!W||!m.mo.length)return;
+ const H=320,L=34,R=24,T=34,B=34,n=m.mo.length,X=k=>L+(W-L-R)*k/n,Y=v=>H-B-(H-T-B)*Math.max(0,Math.min(v/1e4,22))/22,every=Math.ceil(n/(W/90));
+ let o='',d=`M${X(0)} ${Y(1e5)}`,k='';
+ for(const v of[0,10,20])o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v*1e4)}" y2="${Y(v*1e4)}" stroke="var(--ink)" stroke-opacity=".35" ${v==20?'stroke-dasharray="5 5"':''}/><text class="g" x="0" y="${Y(v*1e4)+4}">${v}</text>`;
+ m.mo.forEach((x,j)=>{const a=X(j+1),y=Y(x.bal),lab=[x.s?`${x.s}枚積んだ`:'',x.b?`${x.b}枚飛んだ`:''].filter(Boolean);d+=`L${a} ${y}`;
+  if(lab.length)k+=`<circle cx="${a}" cy="${y}" r="7" fill="${x.b?'#c9241c':'#f4c22b'}" stroke="var(--ink)" stroke-width="2"/>`+lab.map((t,q)=>`<text x="${j==n-1?W:a}" y="${y+26+q*17}" text-anchor="${j==n-1?'end':'middle'}">${W<560?t.replace('枚','').replace('積んだ','枚').replace('飛んだ','飛'):t}</text>`).join('');
+  if((n-1-j)%every==0)o+=`<text class="g" x="${j==n-1?W:a}" y="${H-8}" text-anchor="${j==n-1?'end':'middle'}">${x.y.slice(2)}</text>`});
+ k+=`<line x1="${X(n)}" x2="${X(n)}" y1="${Y(m.bal)}" y2="${Y(m.eq)}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${X(n)}" cy="${Y(m.eq)}" r="5" fill="#fff" stroke="#1b1608" stroke-width="2"/>`;
+ c.innerHTML=o+`<path d="${d}" fill="none" stroke="var(--bar)" stroke-width="3.5" stroke-linejoin="round"/>`+k};
+const ro=new ResizeObserver(draw);ro.observe(c);
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(show).catch(()=>{$('h').textContent='今は記録を読み込めません';$('kpi').innerHTML='<div>時間をおいて、もう一度開いてください。</div>'});
+}
+</script>
+</body></html>
