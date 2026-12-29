@@ -22,6 +22,7 @@ h1,h2,p{margin:0}h2{font-size:clamp(23px,3.4vw,32px);font-weight:900;line-height
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:15px;font-weight:700}
 h1{font-size:clamp(32px,5.6vw,52px);font-weight:900;line-height:1.2;margin:22px 0 8px}
 h1 span{display:inline-block}
+.vf a{display:inline-flex;gap:10px;align-items:center;min-height:44px;color:inherit;font-weight:900;font-size:17px;text-underline-offset:4px}.vf a:focus-visible{outline:3px solid var(--red);outline-offset:2px}.vf svg{flex:none}
 .hero{display:flex;flex-wrap:wrap;gap:26px 32px;margin-top:30px;align-items:center}
 .tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 20px;flex:3 1 330px}
 .say{flex:2 1 260px;font-size:clamp(18px,2.2vw,22px);font-weight:700;line-height:1.65}
@@ -40,6 +41,7 @@ dt{font-size:14px;font-weight:700}dd{margin:0;font-size:32px;font-weight:900;lin
 <header class="band gold"><div class="in">
 <div class="top"><span>チケット戦略の実験記録</span><span id="up"></span></div>
 <h1 id="h">読み込み中です</h1>
+<p class="vf" id="vf" hidden><a href="https://www.myfxbook.com/ja/members/Reprogram/10man-ticket/12389966"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0c7a2e"/><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3"/></svg><span>XMの記録と一致(Myfxbookで認証済み)</span></a></p>
 <div class="hero"><div class="tk" id="tk"></div><p class="say" id="say"></p></div>
 <p class="note" id="more" style="margin-top:20px"></p>
 <dl id="kpi"></dl>
@@ -98,6 +100,7 @@ footer{font-size:14px;font-weight:700}
 <div class="w"><p><b>この戦略は、資金が全部なくなることがあります</b></p>
 <p>デモの記録は2027年1月1日に、4台とも0枚から数え始めました。その前の2026年11月には、デモ口座が4つとも飛んでいます。</p>
 <p>リアルは2026年10月30日の最初の取引から数えています。口座に付いたボーナスは数えていないので、チケットが飛んだと数えても、口座は残っていることがあります。積んだ枚数は計算上の数え方で、実際に出金した時期とは違うことがあります。</p>
+<p>Myfxbookの増加率は、業者のボーナス10万円も入金に数えるため、このページの数字と違って見えます。</p>
 <p>デモの損益を100分の1にして、10万円のチケットに換算しています。デモ口座は換算した大きさの半分の資金で動かしているため、実際の10万円より早く飛ぶことがあります。その場合も1枚飛んだと数えます。</p>
 <p>このページは個人の実験の記録です。投資をすすめるものではなく、売買の合図の配信や、運用の受託もしていません。過去の成績は、将来の結果を約束しません。</p></div>
 </div></section>
@@ -115,7 +118,7 @@ const show=D=>{
   mo:(m.months||[]).map(x=>({y:ymt(x.ym),k:String(x.ym),pl:N(x.pl),bal:N(x.bal),s:N(x.stack),b:N(x.blown)}))})).sort((a,b)=>a.no-b.no);
  if(!M.length)throw 0;
  const R=M.filter(m=>m.real),V=M.filter(m=>!m.real),A=R.length?R:V,nm=m=>m.real?'リアル':m.no+'号機',sm=(G,k)=>G.reduce((a,m)=>a+m[k],0);
- $('mihon').hidden=!D.sample;
+ $('mihon').hidden=!D.sample;$('vf').hidden=!!D.sample||!R.length;
  const g=ds(D.generated),wait=V.every(m=>!m.mo.length);
  const head=G=>{const s=sm(G,'stack'),b=sm(G,'blown');return s+b?[`${s}枚積んで、`,`${b}枚飛ばした`]:['1枚目に','挑戦中']},kp=G=>[['差引',mai(sm(G,'stack')-sm(G,'blown')),'枚'],['損益の合計',man(sm(G,'pl'),1),'万円'],['含み損益を入れた合計',man(G.reduce((a,m)=>a+m.pl+m.eq-m.bal,0),1),'万円']].map(k=>`<div><dt>${k[0]}</dt><dd>${k[1]}<small> ${k[2]}</small></dd></div>`).join('');
  $('up').textContent=g?`最終更新 ${jd(g)}`:'';
