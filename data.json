@@ -1,0 +1,108 @@
+{
+    "generated":  "2026.12.29 21:50",
+    "machines":  [
+                     {
+                         "no":  1,
+                         "real":  false,
+                         "start":  "2026.11.23",
+                         "updated":  "2026.12.29 19:08",
+                         "stack":  0,
+                         "blown":  0,
+                         "pl":  80019,
+                         "bal":  180019,
+                         "equity":  180096,
+                         "months":  [
+                                        {
+                                            "ym":  "2026-11",
+                                            "pl":  74562,
+                                            "bal":  174562,
+                                            "stack":  0,
+                                            "blown":  0
+                                        },
+                                        {
+                                            "ym":  "2026-12",
+                                            "pl":  5457,
+                                            "bal":  180019,
+                                            "stack":  0,
+                                            "blown":  0
+                                        }
+                                    ]
+                     },
+                     {
+                         "no":  2,
+                         "real":  false,
+                         "start":  "2027.01.01",
+                         "updated":  "2026.12.29 19:11",
+                         "stack":  0,
+                         "blown":  0,
+                         "pl":  0,
+                         "bal":  100000,
+                         "equity":  100074,
+                         "months":  [
+
+                                    ]
+                     },
+                     {
+                         "no":  3,
+                         "real":  false,
+                         "start":  "2027.01.01",
+                         "updated":  "2026.12.29 19:18",
+                         "stack":  0,
+                         "blown":  0,
+                         "pl":  0,
+                         "bal":  100000,
+                         "equity":  100004,
+                         "months":  [
+
+                                    ]
+                     },
+                     {
+                         "no":  4,
+                         "real":  false,
+                         "start":  "2027.01.01",
+                         "updated":  "2026.12.29 19:28",
+                         "stack":  0,
+                         "blown":  0,
+                         "pl":  0,
+                         "bal":  100000,
+                         "equity":  100010,
+                         "months":  [
+
+                                    ]
+                     },
+                     {
+                         "no":  5,
+                         "real":  true,
+                         "start":  "2026.10.30",
+                         "updated":  "2026.12.29 19:34",
+                         "stack":  1,
+                         "blown":  0,
+                         "pl":  114952,
+                         "bal":  114952,
+                         "equity":  114952,
+                         "months":  [
+                                        {
+                                            "ym":  "2026-10",
+                                            "pl":  0,
+                                            "bal":  100000,
+                                            "stack":  0,
+                                            "blown":  0
+                                        },
+                                        {
+                                            "ym":  "2026-11",
+                                            "pl":  4093,
+                                            "bal":  104093,
+                                            "stack":  0,
+                                            "blown":  0
+                                        },
+                                        {
+                                            "ym":  "2026-12",
+                                            "pl":  110859,
+                                            "bal":  114952,
+                                            "stack":  1,
+                                            "blown":  0
+                                        }
+                                    ]
+                     }
+                 ]
+}
