@@ -2,7 +2,7 @@ name: インスタ画像を作る
 on:
   push:
     branches: [main]
-    paths: [data.json, insta/card.html, insta/make.py]
+    paths: [data.json, graph.js, insta/card.html, insta/make.py, insta/diary.py]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,14 +17,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright
+      - run: python insta/diary.py
       - run: python insta/make.py
         env:
           BROWSER_CHANNEL: chrome
       - run: |
           git config user.name ticket-log
           git config user.email noreply@example.com
-          git add insta/story.jpg insta/feed.jpg
+          git add history.json insta/story.jpg insta/feed.jpg
           git diff --cached --quiet && exit 0
-          git commit -m "インスタ画像を更新"
+          git commit -m "日記とインスタ画像を更新"
           git pull --rebase origin main
           git push

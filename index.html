@@ -22,6 +22,7 @@ h1,h2,p{margin:0}h2{font-size:clamp(23px,3.4vw,32px);font-weight:900;line-height
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;font-size:15px;font-weight:700}
 h1{font-size:clamp(32px,5.6vw,52px);font-weight:900;line-height:1.2;margin:22px 0 8px}
 h1 span{display:inline-block}
+#gf{margin:40px 0 0;--g-ink:var(--ink);--g-eq:var(--red)}#gf figcaption{font-size:20px;font-weight:900}#gr{display:block;width:100%;margin-top:8px;font-family:"Zen Kaku Gothic New",sans-serif}
 .vf a{display:inline-flex;gap:10px;align-items:center;min-height:44px;color:inherit;font-weight:900;font-size:17px;text-underline-offset:4px}.vf a:focus-visible{outline:3px solid var(--red);outline-offset:2px}.vf svg{flex:none}
 .hero{display:flex;flex-wrap:wrap;gap:26px 32px;margin-top:30px;align-items:center}
 .tk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 20px;flex:3 1 330px}
@@ -45,6 +46,7 @@ dt{font-size:14px;font-weight:700}dd{margin:0;font-size:32px;font-weight:900;lin
 <div class="hero"><div class="tk" id="tk"></div><p class="say" id="say"></p></div>
 <p class="note" id="more" style="margin-top:20px"></p>
 <dl id="kpi"></dl>
+<figure id="gf" hidden><figcaption>利益の積み上げ(円)</figcaption><svg id="gr" role="img" aria-label="決済済みの損益と含み損益込みの損益の推移"></svg><p class="note" id="gn"></p></figure>
 </div></header>
 
 <main id="main" hidden>
@@ -106,6 +108,7 @@ footer{font-size:14px;font-weight:700}
 </div></section>
 <footer class="band gold" style="padding-block:22px"><div class="in">チケット戦略の実験記録。1日1回、自動で更新します。</div></footer>
 
+<script src="graph.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),N=v=>Number(v)||0,man=(v,s)=>{const x=N(v)/1e4;return(s?(x>0?'+':x<0?'−':'±'):x<0?'−':'')+Math.abs(x).toFixed(1)},
@@ -147,8 +150,11 @@ const c=$('c'),draw=()=>{const m=M[cur],W=c.clientWidth;if(!m||!W||!m.mo.length)
   if((n-1-j)%every==0)o+=`<text class="g" x="${j==n-1?W:a}" y="${H-8}" text-anchor="${j==n-1?'end':'middle'}">${x.y.slice(2)}</text>`});
  k+=`<line x1="${X(n)}" x2="${X(n)}" y1="${Y(m.bal)}" y2="${Y(m.eq)}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${X(n)}" cy="${Y(m.eq)}" r="5" fill="#fff" stroke="#1b1608" stroke-width="2"/>`;
  c.innerHTML=o+`<path d="${d}" fill="none" stroke="var(--bar)" stroke-width="3.5" stroke-linejoin="round"/>`+k};
-const ro=new ResizeObserver(draw);ro.observe(c);
-fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(show).catch(()=>{$('h').textContent='今は記録を読み込めません';$('kpi').innerHTML='<div>時間をおいて、もう一度開いてください。</div>'});
+let G=null;
+const graph=()=>{if(!G)return;const W=$('gr').parentElement.clientWidth;drawGraph($('gr'),G,W,W<560?260:340,W<560?13:15,'var(--gold)')};
+const history=()=>fetch('history.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(h=>{const g=h['5'];if(!g||g.length<2||$('vf').hidden)return;const e=g.find(r=>r[2]!=null);$('gf').hidden=false;$('gn').textContent='太い線は決済が済んだ損益、赤い線と点は含み損益込みです。'+(e?`含み損益込みは${e[0].split('-').map(Number).join('/')}から記録しています。それより前の含み損は残っていません。`:'');G=g;graph()}).catch(()=>{});
+const ro=new ResizeObserver(()=>{draw();graph()});ro.observe(c);ro.observe($('kpi'));
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(show).then(history,e=>{throw e}).catch(()=>{$('h').textContent='今は記録を読み込めません';$('kpi').innerHTML='<div>時間をおいて、もう一度開いてください。</div>'});
 }
 </script>
 </body></html>
