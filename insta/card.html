@@ -13,12 +13,15 @@ h1{font-size:92px;font-weight:900;line-height:1.18;margin-top:8px}.feed h1{font-
 .k{display:flex;gap:56px;font-size:40px}.k b{font-size:88px;font-weight:900;line-height:1.1}.k .r b{color:#c9241c}
 .d{border-top:6px solid #1b1608;padding-top:20px;font-size:36px}.d section{display:grid;grid-template-columns:1fr 1fr;gap:2px 60px}.d div{display:flex;justify-content:space-between;font-size:32px}
 .n{font-size:29px;line-height:1.5}
+.w{display:flex;justify-content:space-between;align-items:center;white-space:nowrap}.w em{font-style:normal;font-weight:900;font-size:35px;line-height:1.3;background:#1b1608;color:#fffaf0;padding:6px 20px;border-radius:6px}
 </style><body><script src="../graph.js"></script><script>
 const q=new URLSearchParams(location.search);document.body.className=q.get('m')||'story';
 Promise.all(['../data.json','../history.json'].map(u=>fetch(u).then(r=>r.json()))).then(([D,Hs])=>{
  const R=D.machines.find(m=>m.real),V=D.machines.filter(m=>!m.real),dt=s=>{const[a,b,c]=s.split(' ')[0].split('.').map(Number);return new Date(a,b-1,c)};
  const g=dt(D.generated),day=Math.round((g-dt(R.start))/864e5)+1,left=Math.max(0,200000-R.bal),p=Math.max(0,Math.min(100,(R.bal-1e5)/1e3)),man=v=>(v/1e4).toFixed(1),on=V.some(m=>m.months.length);if(on)document.body.classList.add('on');
- document.body.innerHTML=`<div><p>${g.getFullYear()}年${g.getMonth()+1}月${g.getDate()}日</p><h1>10万円チケット、<br>${day}日目</h1></div>
+ const H=Hs['5'],a=H[H.length-1],b=H[H.length-2]||a,fl=R.equity-R.bal,yen=v=>Math.abs(v).toLocaleString()+'円',up=a[1]-b[1];
+ const word=a[4]>b[4]?`${a[4]-b[4]}枚飛びました`:a[3]>b[3]?`${a[3]-b[3]}枚積みました！`:fl<0?`含み損${yen(fl)}に耐えています`:up?`${up>0?'＋':'−'}${yen(up)}で決済しました`:fl>0?`含み益${yen(fl)}、まだ途中です`:'動きなし。静かに待っています';
+ document.body.innerHTML=`<div><div class="w"><p>${g.getFullYear()}年${g.getMonth()+1}月${g.getDate()}日</p><em>${word}</em></div><h1>10万円チケット、<br>${day}日目</h1></div>
  <div class="t"><b>本物のお金</b><div class="v"><svg viewBox="0 0 24 24" width="42" height="42"><circle cx="12" cy="12" r="12" fill="#0c7a2e"/><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3"/></svg>Myfxbook認証済み</div><b class="y">${man(R.bal)}<small>万円</small></b><b>含み損益込み ${man(R.equity)}万円</b><b class="s">挑戦中</b><svg id="g"></svg></div>
  <div><p>${left?`次の1枚まで、あと${left.toLocaleString()}円`:'次の1枚に到達'}</p><div class="bar"><i style="width:${p}%"></i></div></div>
  <div class="k"><p>積んだ<br><b>${R.stack}</b> 枚</p><p class="r">飛んだ<br><b>${R.blown}</b> 枚</p><p>差引<br><b>${R.stack-R.blown>0?'+':''}${R.stack-R.blown}</b> 枚</p></div>

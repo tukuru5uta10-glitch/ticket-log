@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=block">
+<style>
+*{box-sizing:border-box;margin:0}body{width:1080px;background:#f4c22b;color:#1b1608;font:700 38px/1.5 "Zen Kaku Gothic New",sans-serif;display:flex;flex-direction:column;justify-content:space-between}
+.story{height:1920px;padding:250px 80px 270px}.feed{height:1350px;padding:78px 80px 66px}
+h1{font-size:92px;font-weight:900;line-height:1.18;margin-top:8px}.feed h1{font-size:84px}
+.t{position:relative;background:#fffaf0 repeating-linear-gradient(135deg,transparent 0 14px,#f6dfa0 14px 18px);border-radius:14px;padding:44px 48px;box-shadow:0 14px 0 #b98f12;height:660px;display:flex;flex-direction:column;justify-content:space-between}
+.t svg#g{width:100%;--g-ink:#1b1608;--g-eq:#c9241c;background:#fffaf0;font-family:"Zen Kaku Gothic New",sans-serif}.feed{padding:54px 80px 48px}.feed h1{font-size:68px}.feed h1 br{display:none}.feed.on .t{height:540px!important}.feed .t{height:580px;padding:30px 44px}.feed .t .y{font-size:112px}.feed .t .y small{font-size:58px}.feed .t .s{top:112px;font-size:42px}.feed .k b{font-size:74px}.feed .n{font-size:27px}
+.v{position:absolute;right:44px;top:44px;display:flex;gap:12px;align-items:center;background:#fffaf0;padding:4px 14px;font-size:33px;font-weight:900}.feed .v{top:30px}
+.t b{background:#fffaf0;padding:0 14px;align-self:flex-start;font-weight:900}.t .y{font-size:150px;line-height:1.1;letter-spacing:-.02em}.t .y small{font-size:76px}
+.t .s{position:absolute;right:48px;top:150px;border:7px dashed #1b1608;padding:4px 24px;font-size:48px;transform:rotate(-7deg)}
+.bar{height:46px;border:6px solid #1b1608;border-radius:6px;background:#fffaf0;margin:14px 0 10px}.bar i{display:block;height:100%;background:#c9241c}
+.k{display:flex;gap:56px;font-size:40px}.k b{font-size:88px;font-weight:900;line-height:1.1}.k .r b{color:#c9241c}
+.d{border-top:6px solid #1b1608;padding-top:20px;font-size:36px}.d section{display:grid;grid-template-columns:1fr 1fr;gap:2px 60px}.d div{display:flex;justify-content:space-between;font-size:32px}
+.n{font-size:29px;line-height:1.5}
+</style><body><script src="../graph.js"></script><script>
+const q=new URLSearchParams(location.search);document.body.className=q.get('m')||'story';
+Promise.all(['../data.json','../history.json'].map(u=>fetch(u).then(r=>r.json()))).then(([D,Hs])=>{
+ const R=D.machines.find(m=>m.real),V=D.machines.filter(m=>!m.real),dt=s=>{const[a,b,c]=s.split(' ')[0].split('.').map(Number);return new Date(a,b-1,c)};
+ const g=dt(D.generated),day=Math.round((g-dt(R.start))/864e5)+1,left=Math.max(0,200000-R.bal),p=Math.max(0,Math.min(100,(R.bal-1e5)/1e3)),man=v=>(v/1e4).toFixed(1),on=V.some(m=>m.months.length);if(on)document.body.classList.add('on');
+ document.body.innerHTML=`<div><p>${g.getFullYear()}年${g.getMonth()+1}月${g.getDate()}日</p><h1>10万円チケット、<br>${day}日目</h1></div>
+ <div class="t"><b>本物のお金</b><div class="v"><svg viewBox="0 0 24 24" width="42" height="42"><circle cx="12" cy="12" r="12" fill="#0c7a2e"/><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3"/></svg>Myfxbook認証済み</div><b class="y">${man(R.bal)}<small>万円</small></b><b>含み損益込み ${man(R.equity)}万円</b><b class="s">挑戦中</b><svg id="g"></svg></div>
+ <div><p>${left?`次の1枚まで、あと${left.toLocaleString()}円`:'次の1枚に到達'}</p><div class="bar"><i style="width:${p}%"></i></div></div>
+ <div class="k"><p>積んだ<br><b>${R.stack}</b> 枚</p><p class="r">飛んだ<br><b>${R.blown}</b> 枚</p><p>差引<br><b>${R.stack-R.blown>0?'+':''}${R.stack-R.blown}</b> 枚</p></div>
+ <div class="d">${on?`デモ4台(EAまかせ)の差引<section>${V.map(m=>`<div><span>${m.no}号機</span><span>${m.stack-m.blown}枚・${man(m.bal)}万円</span></div>`).join('')}</section>`:'デモ4台は、1月1日に0枚から同時スタート'}</div>
+ <p class="n">飛ぶ前提の自動売買の記録です。手で決済することもあります。投資のすすめではありません。資金が全部なくなることがあります。</p>`;
+ const f=document.body.classList.contains('feed');drawGraph(document.getElementById('g'),Hs['5'],824,f?(on?225:262):300,28,'#fffaf0');
+ document.fonts.ready.then(()=>document.body.dataset.ok=1)});
+</script></body></html>
