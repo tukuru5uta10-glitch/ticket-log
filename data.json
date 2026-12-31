@@ -1,16 +1,16 @@
 {
-    "generated":  "2026.12.31 07:00",
+    "generated":  "2027.01.01 07:00",
     "machines":  [
                      {
                          "no":  1,
                          "real":  false,
                          "start":  "2027.01.01",
-                         "updated":  "2026.12.31 00:00",
+                         "updated":  "2027.01.01 00:00",
                          "stack":  0,
                          "blown":  0,
                          "pl":  0,
                          "bal":  100000,
-                         "equity":  100188,
+                         "equity":  101721,
                          "months":  [
 
                                     ]
@@ -19,12 +19,12 @@
                          "no":  2,
                          "real":  false,
                          "start":  "2027.01.01",
-                         "updated":  "2026.12.31 00:00",
+                         "updated":  "2027.01.01 00:00",
                          "stack":  0,
                          "blown":  0,
                          "pl":  0,
                          "bal":  100000,
-                         "equity":  99997,
+                         "equity":  99935,
                          "months":  [
 
                                     ]
@@ -33,7 +33,7 @@
                          "no":  3,
                          "real":  false,
                          "start":  "2027.01.01",
-                         "updated":  "2026.12.31 00:00",
+                         "updated":  "2027.01.01 00:00",
                          "stack":  0,
                          "blown":  0,
                          "pl":  0,
@@ -47,12 +47,12 @@
                          "no":  4,
                          "real":  false,
                          "start":  "2027.01.01",
-                         "updated":  "2026.12.31 00:00",
+                         "updated":  "2027.01.01 00:00",
                          "stack":  0,
                          "blown":  0,
                          "pl":  0,
                          "bal":  100000,
-                         "equity":  100000,
+                         "equity":  99957,
                          "months":  [
 
                                     ]
@@ -61,12 +61,12 @@
                          "no":  5,
                          "real":  true,
                          "start":  "2026.10.30",
-                         "updated":  "2026.12.31 00:00",
+                         "updated":  "2027.01.01 00:00",
                          "stack":  1,
                          "blown":  0,
                          "pl":  114952,
                          "bal":  114952,
-                         "equity":  115130,
+                         "equity":  116707,
                          "months":  [
                                         {
                                             "ym":  "2026-10",
